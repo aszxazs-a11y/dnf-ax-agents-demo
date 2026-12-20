@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>게임 시스템 및 세계관 설정 검수 · DNF 업무 보조 에이전트</title><link rel="stylesheet" href="common.css"></head><body><script src="common.js"></script><script src="예시.js"></script><script>
 let text='',kind='';const KIND=[['','새 설정 구상','새 캐릭터·지역·콘텐츠 컨셉'],['검수','시나리오·대사 고증','퀘스트 대사·시놉시스·콘티']],PH={'':'새로 만들 설정 입력 (이름, 출신, 능력, 다른 인물과의 관계 등). 궁금한 설정은 질문으로 입력','검수':'검토할 글 입력 (퀘스트 대사, 시놉시스, 콘티 등). 궁금한 설정은 질문으로 입력'};
-function input(err){tok++;put(`<h1>설정 검토</h1><p class="lead">던전앤파이터 공식 설정과 맞는지 확인 · <button class="lnk" id="toSrc" style="padding:0;color:var(--blue);font-size:15px">자료 출처 보기</button></p>
+function input(err){tok++;put(`<h1>설정 검토</h1><p class="lead">DNF 공식 설정과 맞는지 확인 · <button class="lnk" id="toSrc" style="padding:0;color:var(--blue);font-size:15px">자료 출처 보기</button></p>
 <div class="card"><div class="seg" role="group" aria-label="글의 종류" style="margin-bottom:12px">${KIND.map(k=>`<button type="button" data-k="${k[0]}">${k[1]}<small>${k[2]}</small></button>`).join('')}</div>
 <textarea id="t" maxlength="1500" aria-label="검토할 글"></textarea>
 <div class="ex">예시 ${EX.map((x,i)=>`<button data-i="${i}">${E(x.이름)}</button>`).join('')}</div><button class="go" id="go">검토 시작</button><p class="err" role="alert">${E(err||'')}</p></div>`);
@@ -8,7 +8,7 @@ document.getElementById('toSrc').onclick=src;const t=document.getElementById('t'
 t.value=text;seg();t.oninput=()=>text=t.value;M.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;seg()});
 M.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=EX[b.dataset.i];t.value=text=x.글;kind=x.종류||'';seg();t.focus()});document.getElementById('go').onclick=go}
 async function go(){const er=M.querySelector('.err'),v=text.trim();er.textContent='';if(v.length<10){er.textContent='10자 이상 입력 필요';return}
-const ex=EX.find(x=>x.글===v&&(x.종류||'')===kind);if(ex)return result(ex,true);await ping;if(!live){er.textContent='지금은 예시 결과만 확인 가능. 위의 예시 선택';return}
+const ex=EX.find(x=>x.글===v&&(x.종류||'')===kind);if(ex)return result(ex,true);await ping;if(!live){er.textContent='지금은 예시 결과만 확인 가능. 아래 예시 선택';return}
 let j;try{j=await post('/api/lore',{글:v,종류:kind})}catch(e){er.textContent=e;return}
 wait('/api/job/'+j.번호,'입력한 글 읽는 중','30초~1분 소요',3,r=>result(r),input)}
 function hl(r){const sp=[...r.지적.map(x=>[x,0]),...(r.확인||[]).map(x=>[x,0]),...r.참고.map(x=>[x,1])].map(([x,q])=>({a:r.글.indexOf(x['쓴 말']),n:x['쓴 말'].length,q})).filter(x=>x.a>=0).sort((x,y)=>x.a-y.a);let o='',p=0;for(const s of sp){if(s.a<p)continue;o+=E(r.글.slice(p,s.a))+`<mark class="${s.q?'q':''}">`+E(r.글.slice(s.a,s.a+s.n))+'</mark>';p=s.a+s.n}return (o+E(r.글.slice(p))).replace(/\n/g,'<br>')}

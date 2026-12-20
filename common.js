@@ -1,7 +1,11 @@
+// 글꼴은 화면을 막지 않게 따로 불러온다. 늦거나 막혀 있으면 기본 글꼴(맑은 고딕)로 먼저 보인다
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css';document.head.appendChild(l)})();
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 (()=>{
 document.body.innerHTML=`<div class="w"><header><a class="b" href="index.html">DNF 업무 보조 에이전트</a></header><main id="m"></main><footer>개인 포트폴리오 · 네오플 공식 서비스 아님</footer></div>`})();
 const M=$('#m');let tok=0,live=false;const ping=fetch('/api/ping').then(r=>r.json()).then(j=>live=!!j.ok).catch(()=>{});
+// 서버가 없는 공개판에서는 예시 결과만 열린다는 것을 먼저 알린다
+ping.then(()=>{if(!live)$('header').insertAdjacentHTML('afterend','<p class="demo" role="note">공개 시연판 · 미리 실행해 둔 예시 결과만 확인 가능</p>')});
 function put(h){M.innerHTML=h;scrollTo(0,0);const t=$('h1');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
 async function post(u,o){let r,j;try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});j=await r.json()}catch(e){throw '연결 실패. 다시 시도 필요'}if(!r.ok)throw j.말||'다시 시도 필요';return j}
 // 진행 화면. 서버가 지금 하는 일을 한 문장으로 알려 준다
